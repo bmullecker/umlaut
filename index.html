@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>umlaut. — we connect the dots</title>
+<meta name="description" content="Umlaut is a York, PA web design, development, and SEO agency serving Central Pennsylvania.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;900&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--orange:#C45C2A;--oh:#D96F3A;--white:#F4F1EC;--black:#0F0F0F;--tile:38px}
+html{scroll-snap-type:y mandatory;overflow-y:scroll;height:100%}
+body{font-family:'Barlow',sans-serif;background:var(--black);height:100%}
+.page{display:none}.page.active{display:block}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;justify-content:flex-end;padding:1.4rem 2rem;pointer-events:none}
+.burger{pointer-events:all;cursor:pointer;background:none;border:none;display:flex;flex-direction:column;gap:6px;padding:10px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.burger-bar{display:block;width:26px;height:2.5px;border-radius:2px;transition:background .2s,opacity .2s;position:relative;flex-shrink:0}
+.burger-bar{background:var(--white)}
+.burger-mid{background:var(--orange);width:34px;margin-left:-4px}
+.burger-mid::before,.burger-mid::after{content:'';position:absolute;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.burger-mid::before{left:-4px}.burger-mid::after{right:-4px}
+.nav--light .burger-bar{background:var(--black)}
+.nav--light .burger-mid,.nav--light .burger-mid::before,.nav--light .burger-mid::after{background:var(--orange)}
+.nav--dark .burger-bar{background:var(--white)}
+.nav--dark .burger-mid,.nav--dark .burger-mid::before,.nav--dark .burger-mid::after{background:var(--orange)}
+.nav--on-orange .burger-bar{background:var(--white)}
+.nav--on-orange .burger-mid,.nav--on-orange .burger-mid::before,.nav--on-orange .burger-mid::after{background:var(--white)}
+.nav--over-orange-cta .burger-mid,.nav--over-orange-cta .burger-mid::before,.nav--over-orange-cta .burger-mid::after{background:var(--white)}
+.burger.menu-open .burger-mid{opacity:0;pointer-events:none}
+.burger.menu-open .burger-mid::before,.burger.menu-open .burger-mid::after{opacity:0}
+
+/* CLOSE BTN */
+.menu-close-btn{position:fixed;top:1.2rem;right:1.5rem;width:56px;height:56px;background:rgba(255,255,255,.1);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--white);font-size:1.4rem;z-index:9999;border-radius:4px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;opacity:0;pointer-events:none;transition:opacity .25s}
+.menu-close-btn.visible{opacity:1;pointer-events:all}
+
+/* MENU OVERLAY */
+.menu-overlay{position:fixed;inset:0;background:var(--black);z-index:400;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:5rem 10vw 3rem;transform:translateX(100%);transition:transform .4s cubic-bezier(.77,0,.18,1);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.menu-overlay.open{transform:translateX(0)}
+.menu-item{width:100%;margin-bottom:.1rem}
+.menu-link{font-family:'Barlow',sans-serif;font-size:clamp(1.8rem,5.5vw,3.8rem);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;color:var(--white);text-decoration:none;display:flex;align-items:center;justify-content:space-between;padding:.2rem 0;transition:color .2s;opacity:.85;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;background:none;border:none;width:100%;text-align:left}
+.menu-link:hover,.menu-link:active{color:var(--orange);opacity:1}
+.menu-link .arrow{font-size:.6em;opacity:.4;transition:transform .25s;flex-shrink:0}
+.menu-item.open .menu-link .arrow{transform:rotate(90deg);color:var(--orange);opacity:1}
+.menu-sub{max-height:0;overflow:hidden;transition:max-height .3s ease;padding-left:.5rem}
+.menu-item.open .menu-sub{max-height:300px}
+.menu-sub-link{display:block;font-family:'Barlow',sans-serif;font-size:clamp(.9rem,2.5vw,1.2rem);font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.55);text-decoration:none;padding:.4rem 0;transition:color .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;background:none;border:none;text-align:left;width:100%}
+.menu-sub-link:hover,.menu-sub-link:active{color:var(--orange)}
+
+/* PANELS */
+.panel{position:relative;height:100vh;width:100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:6vw 8vw;overflow:hidden}
+.panel--light{background:var(--white);color:var(--black)}
+.panel--dark{background:var(--black);color:var(--white)}
+.panel--orange{background:var(--orange);color:var(--white)}
+.grid-canvas{position:absolute;inset:0;z-index:10;pointer-events:none;display:block;width:100%;height:100%}
+.panel-content{position:relative;z-index:3;width:100%}
+.panel--left{align-items:flex-start;text-align:left}
+.panel--right{align-items:flex-end;text-align:right}
+.section-num{font-family:'Barlow',sans-serif;font-size:clamp(8rem,18vw,16rem);font-weight:900;line-height:1;letter-spacing:-.04em;opacity:.09;position:absolute;top:-.05em;user-select:none;pointer-events:none;z-index:0;color:var(--white)}
+.panel--left .section-num{left:4vw}.panel--right .section-num{right:4vw}
+.section-num--dark{color:var(--black);opacity:.07}
+.section-label{font-size:clamp(.58rem,.85vw,.78rem);font-weight:700;letter-spacing:.28em;text-transform:uppercase;margin-bottom:1.25rem;opacity:.42}
+
+/* LOGO */
+.logo-wrap{display:inline-flex;flex-direction:column;margin-bottom:1.75rem;align-self:flex-start}
+.logo-connector{display:flex;align-items:center;padding-left:0;margin-bottom:-.06em;width:100%}
+.logo-dot{width:clamp(8px,1vw,13px);height:clamp(8px,1vw,13px);border-radius:50%;background:var(--orange);flex-shrink:0}
+.logo-line{height:2.5px;background:var(--orange);width:32%;flex:none}
+.logo-wordmark{font-family:'Varela Round',sans-serif;font-size:clamp(3rem,9vw,8.5rem);font-weight:400;letter-spacing:-.04em;line-height:.92;color:var(--orange)}
+/* Footer logo: identical proportions to hero via percentage width */
+.logo-footer{margin-bottom:0;font-size:2rem}
+.logo-footer .logo-wordmark{font-size:1em;letter-spacing:-.04em}
+.logo-footer .logo-dot{width:.18em;height:.18em}
+.logo-footer .logo-line{width:32%;flex:none;height:2px}
+.logo-footer .logo-connector{padding-left:0;margin-bottom:-.05em}
+
+/* HERO */
+.hero-tagline{font-size:clamp(.62rem,1.15vw,.92rem);font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--black);opacity:.35;margin-bottom:2.25rem}
+.hero-cta{display:inline-block;padding:.9rem 2.2rem;background:var(--orange);color:var(--white);font-family:'Barlow',sans-serif;font-size:.76rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;text-decoration:none;transition:background .2s;cursor:pointer;border:none}
+.hero-cta:hover{background:var(--oh)}
+.panel-heading{font-size:clamp(2.2rem,5.5vw,5rem);font-weight:900;letter-spacing:-.02em;line-height:1;max-width:14ch;text-transform:uppercase;position:relative;z-index:1}
+.panel-body{font-size:clamp(.92rem,1.32vw,1.05rem);font-weight:400;line-height:1.75;max-width:46ch;margin-top:1.25rem;opacity:.72;position:relative;z-index:1}
+
+/* SERVICES ACCORDION */
+.services-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-top:2rem;width:100%;max-width:680px;position:relative;z-index:1}
+.service-item{background:rgba(196,92,42,.1);border:1px solid rgba(196,92,42,.18);overflow:hidden}
+.service-btn{width:100%;background:none;border:none;cursor:pointer;font-family:'Barlow',sans-serif;font-size:clamp(.7rem,.95vw,.84rem);font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:1rem 1.2rem;display:flex;justify-content:space-between;align-items:center;text-align:left;transition:background .2s;-webkit-tap-highlight-color:transparent}
+.service-btn{color:var(--black)}
+.dark-panel .service-btn{color:var(--white)}
+.service-btn:hover{background:rgba(196,92,42,.14)}
+.chevron{transition:transform .3s ease;flex-shrink:0;margin-left:.5rem;font-size:.6rem;opacity:.42}
+.service-item.open .chevron{transform:rotate(180deg)}
+.service-body{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .25s ease;font-size:.84rem;line-height:1.65;opacity:.7;padding:0 1.2rem;font-weight:400}
+.service-body{color:var(--black)}
+.dark-panel .service-body{color:var(--white)}
+.service-item.open .service-body{max-height:200px;padding:1.2rem}
+.service-more{display:inline-block;margin-top:.75rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);background:none;border:none;border-bottom:1px solid rgba(196,92,42,.35);padding-bottom:1px;cursor:pointer;font-family:'Barlow',sans-serif;transition:color .2s;-webkit-tap-highlight-color:transparent}
+.service-more:hover{color:var(--oh)}
+
+/* MARQUEE */
+.marquee-wrap{overflow:hidden;width:100%;margin-top:2.5rem;position:relative;z-index:1}
+.marquee-track{display:flex;gap:3rem;animation:marquee 22s linear infinite;white-space:nowrap}
+.marquee-item{font-size:clamp(.82rem,1.15vw,.98rem);font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.62;flex-shrink:0}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* CONTACT FORM */
+.contact-form{display:flex;flex-direction:column;gap:.75rem;margin-top:1.75rem;width:100%;max-width:520px;position:relative;z-index:1}
+.contact-form input,.contact-form textarea,.contact-form select{font-family:'Barlow',sans-serif;font-size:.82rem;font-weight:400;background:rgba(196,92,42,.08);border:1px solid rgba(196,92,42,.22);color:var(--black);padding:.85rem 1rem;outline:none;transition:border-color .2s,background .2s;width:100%;resize:none;border-radius:0;appearance:none;-webkit-appearance:none}
+.contact-form input::placeholder,.contact-form textarea::placeholder{color:var(--black);opacity:.35}
+.contact-form input:focus,.contact-form textarea:focus,.contact-form select:focus{border-color:var(--orange);background:rgba(196,92,42,.12)}
+.contact-form textarea{height:110px}
+.contact-form select{cursor:pointer}
+/* Service selector unified */
+.service-selector-wrap{display:flex;flex-direction:column;gap:0;border:1px solid rgba(196,92,42,.22);background:rgba(196,92,42,.06)}
+.pill-wrap{display:flex;flex-wrap:wrap;gap:.4rem;padding:.6rem .7rem .4rem;min-height:2.8rem;align-items:center}
+.pill-placeholder{font-family:'Barlow',sans-serif;font-size:.82rem;opacity:.35;color:var(--black);align-self:center}
+.inner-contact .pill-placeholder{color:var(--white)}
+.pill{display:inline-flex;align-items:center;gap:.35rem;background:var(--orange);color:var(--white);font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.25rem .6rem;border-radius:2px}
+.pill-x{font-size:.75rem;line-height:1;opacity:.75;cursor:pointer;flex-shrink:0}
+.pill-x:hover{opacity:1}
+.service-select-row{position:relative;border-top:1px solid rgba(196,92,42,.18)}
+.service-select-row select{width:100%;background:transparent;border:none;outline:none;font-family:'Barlow',sans-serif;font-size:.82rem;font-weight:600;color:var(--orange);padding:.7rem 2rem .7rem .7rem;cursor:pointer;appearance:none;-webkit-appearance:none}
+.service-select-row select option{color:var(--black);background:var(--white)}
+
+.inner-contact .service-select-row select{color:var(--orange)}
+.contact-submit{font-family:'Barlow',sans-serif;font-size:.76rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;background:var(--orange);color:var(--white);border:none;cursor:pointer;padding:.9rem 2rem;transition:background .2s;align-self:flex-start;-webkit-tap-highlight-color:transparent}
+.contact-submit:hover{background:var(--oh)}
+
+/* SCROLL HINT */
+.scroll-hint{position:absolute;bottom:1.75rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;opacity:.2;animation:bounce 2.2s ease-in-out infinite;z-index:20}
+.scroll-hint span{font-size:.5rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase}
+.scroll-hint svg{width:16px;height:16px}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+
+/* SERVICE/LOCALE DETAIL PAGES */
+.inner-page{min-height:100vh;background:var(--black);color:var(--white);padding:7rem 8vw 0}
+.page-back{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);cursor:pointer;background:none;border:none;font-family:'Barlow',sans-serif;margin-bottom:3rem;padding:0;-webkit-tap-highlight-color:transparent}
+.page-back:hover{color:var(--oh)}
+.inner-page h1{font-size:clamp(2.5rem,7vw,6rem);font-weight:900;letter-spacing:-.03em;line-height:1;text-transform:uppercase;margin-bottom:2rem}
+.inner-page h1 span{color:var(--orange)}
+.page-intro{font-size:clamp(1rem,1.5vw,1.2rem);font-weight:400;line-height:1.8;max-width:56ch;opacity:.78;margin-bottom:4rem}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2px;margin-bottom:0}
+.feature-card{background:rgba(196,92,42,.08);border:1px solid rgba(196,92,42,.15);padding:1.75rem}
+.feature-card h3{font-size:.82rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--orange);margin-bottom:.75rem}
+.feature-card p{font-size:.9rem;line-height:1.7;opacity:.65}
+/* Full width CTA */
+.page-cta{background:var(--orange);padding:3rem 8vw;display:flex;flex-wrap:wrap;gap:2rem;align-items:center;justify-content:space-between;margin:3rem -8vw 0}
+.page-cta h2{font-size:clamp(1.5rem,3vw,2.5rem);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;max-width:24ch}
+.page-cta-btn{display:inline-block;padding:1rem 2.5rem;background:var(--white);color:var(--orange);font-family:'Barlow',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;border:none;transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent;text-decoration:none}
+.page-cta-btn:hover{background:var(--black);color:var(--white)}
+/* Inner page contact section */
+.inner-contact{padding:4rem 0;border-top:1px solid rgba(196,92,42,.15);margin-top:4rem}
+.inner-contact h2{font-size:clamp(1.8rem,4vw,3rem);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:.5rem}
+.inner-contact .contact-form input,.inner-contact .contact-form textarea,.inner-contact .contact-form select{color:var(--white);background:rgba(196,92,42,.1);border-color:rgba(196,92,42,.25)}
+.inner-contact .contact-form input::placeholder,.inner-contact .contact-form textarea::placeholder{color:var(--white);opacity:.35}
+.inner-contact .contact-form input:focus,.inner-contact .contact-form textarea:focus,.inner-contact .contact-form select:focus{border-color:var(--orange)}
+.inner-contact .pill-wrap{background:rgba(196,92,42,.08);border-color:rgba(196,92,42,.2)}
+
+/* FOOTER */
+footer{background:var(--black);color:var(--white);padding:3rem 8vw 2rem;scroll-snap-align:start}
+.footer-inner{display:flex;flex-wrap:wrap;gap:2rem;justify-content:space-between;align-items:flex-start;padding-bottom:2rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.footer-col{display:flex;flex-direction:column;gap:.5rem}
+.footer-col-label{font-size:.62rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;opacity:.4;margin-bottom:.25rem}
+.footer-col a,.footer-col span{font-size:.9rem;font-weight:400;color:var(--white);text-decoration:none;opacity:.7;transition:opacity .2s}
+.footer-col a:hover{opacity:1;color:var(--orange)}
+.footer-seo{margin-top:1.75rem;font-size:.75rem;font-weight:400;line-height:1.7;opacity:.3;max-width:680px}
+.footer-bottom{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;font-size:.72rem;opacity:.3}
+
+@media(prefers-reduced-motion:reduce){.marquee-track{animation:none}}
+@media(max-width:640px){
+  .services-grid{grid-template-columns:1fr}
+  .panel--right{align-items:flex-start;text-align:left}
+  .panel--right .section-num{right:auto;left:4vw}
+  .footer-inner{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav--dark" id="main-nav">
+  <button class="burger" id="burger-btn" aria-label="Open menu">
+    <span class="burger-bar"></span>
+    <span class="burger-bar burger-mid"></span>
+    <span class="burger-bar"></span>
+  </button>
+</nav>
+<button class="menu-close-btn" id="menu-close-btn" aria-label="Close menu">✕</button>
+
+<div class="menu-overlay" id="menu-overlay">
+  <div class="menu-item"><button class="menu-link" onclick="navTo('hero')">Home</button></div>
+  <div class="menu-item"><button class="menu-link" onclick="navTo('vision')">Vision</button></div>
+  <div class="menu-item" id="mi-services">
+    <button class="menu-link" onclick="toggleMenuSub('mi-services')">Services <span class="arrow">›</span></button>
+    <div class="menu-sub">
+      <button class="menu-sub-link" onclick="showService('web-design')">Web Design</button>
+      <button class="menu-sub-link" onclick="showService('web-development')">Web Development</button>
+      <button class="menu-sub-link" onclick="showService('seo')">SEO Strategy</button>
+      <button class="menu-sub-link" onclick="showService('brand-identity')">Brand Identity</button>
+      <button class="menu-sub-link" onclick="showService('print')">Print & Collateral</button>
+      <button class="menu-sub-link" onclick="showService('email-marketing')">Email Marketing</button>
+    </div>
+  </div>
+  <div class="menu-item"><button class="menu-link" onclick="navTo('work')">Work</button></div>
+  <div class="menu-item"><button class="menu-link" onclick="navTo('about')">About</button></div>
+  <div class="menu-item"><button class="menu-link" onclick="navTo('contact')">Contact</button></div>
+</div>
+
+<!-- ═══════════════ HOME PAGE ═══════════════ -->
+<div class="page active" id="page-home">
+
+<section class="panel panel--light panel--left" id="hero" data-nav="light">
+  <canvas class="grid-canvas"></canvas>
+  <div class="panel-content">
+    <div class="logo-wrap">
+      <div class="logo-connector"><div class="logo-dot"></div><div class="logo-line"></div><div class="logo-dot"></div></div>
+      <div class="logo-wordmark">umlaut.</div>
+    </div>
+    <p class="hero-tagline">We connect the dots.</p>
+    <button class="hero-cta" onclick="smoothTo('services')">See our services</button>
+  </div>
+  <div class="scroll-hint" style="color:var(--black)">
+    <span>Scroll</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<section class="panel panel--dark panel--left" id="vision" data-nav="dark">
+  <canvas class="grid-canvas"></canvas>
+  <span class="section-num">01</span>
+  <div class="panel-content">
+    <p class="section-label">01 — The Vision</p>
+    <h2 class="panel-heading">Brutal design.<br>Real results.</h2>
+    <p class="panel-body">Most agencies in this market are underselling you with templated sites and recycled ideas. Umlaut is different — we build conversion-focused digital experiences engineered from the ground up for your business.</p>
+  </div>
+</section>
+
+<section class="panel panel--light panel--right" id="services" data-nav="light">
+  <canvas class="grid-canvas"></canvas>
+  <span class="section-num section-num--dark">02</span>
+  <div class="panel-content" style="display:flex;flex-direction:column;align-items:flex-end;">
+    <p class="section-label">02 — Services</p>
+    <h2 class="panel-heading">Everything.<br>Under one roof.</h2>
+    <div class="services-grid" id="home-services-grid"></div>
+  </div>
+</section>
+
+<section class="panel panel--orange panel--left" id="work" data-nav="dark">
+  <canvas class="grid-canvas"></canvas>
+  <span class="section-num" style="color:rgba(255,255,255,.35)">03</span>
+  <div class="panel-content">
+    <p class="section-label">03 — Work</p>
+    <h2 class="panel-heading">Built to last.<br>Built to convert.</h2>
+    <p class="panel-body">From 82,000-member clinical platforms to enterprise retail marketing systems — the work speaks for itself. Most of it has been running maintenance-free for years.</p>
+    <div class="marquee-wrap">
+      <div class="marquee-track">
+        <span class="marquee-item">PsychU.org</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Bryant Park</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Listrak</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">SAXX</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Microsoft</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">KraftwerkK9</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">PsychU.org</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Bryant Park</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Listrak</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">SAXX</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Microsoft</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">KraftwerkK9</span><span class="marquee-item" style="opacity:.25">✦</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel panel--dark panel--right" id="about" data-nav="dark">
+  <canvas class="grid-canvas"></canvas>
+  <span class="section-num">04</span>
+  <div class="panel-content" style="display:flex;flex-direction:column;align-items:flex-end;">
+    <p class="section-label">04 — About</p>
+    <h2 class="panel-heading">13 years.<br>Zero fluff.</h2>
+    <p class="panel-body">Umlaut is a York, PA studio built on the belief that great work doesn't need a bloated agency behind it. Senior-level design and development on every project — without the overhead, delays, or runaround.</p>
+  </div>
+</section>
+
+<section class="panel panel--light panel--left" id="contact" data-nav="light">
+  <canvas class="grid-canvas"></canvas>
+  <span class="section-num section-num--dark">05</span>
+  <div class="panel-content">
+    <p class="section-label">05 — Contact</p>
+    <h2 class="panel-heading">Let's connect<br>the dots.</h2>
+    <div id="home-contact-form"></div>
+  </div>
+</section>
+
+<footer id="home-footer">
+  <div class="footer-inner" id="home-footer-inner"></div>
+  <p class="footer-seo">Umlaut is a York, Pennsylvania web design and digital marketing studio serving businesses across Central PA — including Lancaster, Harrisburg, Gettysburg, Hanover, Camp Hill, Mechanicsburg, and beyond. We specialize in custom WordPress development, React-based web applications, local SEO, brand identity, and conversion-focused design.</p>
+  <div class="footer-bottom"><span>© <span class="yr"></span> Umlaut Studio LLC — York, PA</span><span>Web Design · Development · SEO · Branding</span></div>
+</footer>
+</div><!-- /page-home -->
+
+<!-- ═══════════════ SERVICE PAGE ═══════════════ -->
+<div class="page" id="page-service">
+  <div class="inner-page" id="service-content"></div>
+  <footer><div class="footer-inner" id="service-footer-inner"></div><p class="footer-seo" id="service-footer-seo"></p><div class="footer-bottom"><span>© <span class="yr"></span> Umlaut Studio LLC</span><span>Web Design · Development · SEO · Branding</span></div></footer>
+</div>
+
+<!-- ═══════════════ LOCALE PAGE ═══════════════ -->
+<div class="page" id="page-locale">
+  <div id="locale-panels"></div>
+  <footer><div class="footer-inner" id="locale-footer-inner"></div><p class="footer-seo" id="locale-footer-seo"></p><div class="footer-bottom"><span>© <span class="yr"></span> Umlaut Studio LLC</span><span>Web Design · Development · SEO · Branding</span></div></footer>
+</div>
+
+<!-- ═══════════════ LOCALE SERVICE PAGE ═══════════════ -->
+<div class="page" id="page-locale-service">
+  <div class="inner-page" id="locale-service-content"></div>
+  <footer><div class="footer-inner" id="locale-service-footer-inner"></div><p class="footer-seo" id="locale-service-footer-seo"></p><div class="footer-bottom"><span>© <span class="yr"></span> Umlaut Studio LLC</span><span>Web Design · Development · SEO · Branding</span></div></footer>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const SERVICES = {
+  'web-design':{label:'Web Design',sub:'That converts.',intro:'Conversion-focused websites built to turn visitors into customers — every layout, color, and word placed with purpose. No templates, no shortcuts, no guesswork.',features:[{t:'Conversion-First Layouts',b:'We design for the path from visitor to customer, not just for aesthetics.'},{t:'Mobile-Native Design',b:'More than half your traffic is mobile. We design mobile-first, every time.'},{t:'Brand Alignment',b:'Consistent typography, color, and voice across every page — your brand, amplified.'},{t:'Accessible & WCAG Compliant',b:'WCAG standards as a baseline, not an afterthought. Good accessibility is good business.'},{t:'Wireframes & Prototypes',b:'We map the full experience before writing a line of code.'},{t:'Performance Optimized',b:'Beautiful design that loads in under 2 seconds. Core Web Vitals scores that help your SEO.'}],seo:'Umlaut provides professional web design in York, PA serving businesses across Central Pennsylvania including Lancaster, Harrisburg, Gettysburg, Hanover, Camp Hill, and Mechanicsburg.',cta:'Ready for a site that works as hard as you do?'},
+  'web-development':{label:'Web Development',sub:'Built to last.',intro:'Custom web development from scratch — WordPress, React, WooCommerce, and headless CMS builds engineered for performance, stability, and longevity. No page builders. No shortcuts.',features:[{t:'Custom WordPress',b:'Fully custom themes from the ground up — complex plugins, WooCommerce, multisite setups.'},{t:'React & Headless CMS',b:'Modern React apps with headless architecture for maximum speed and SEO performance.'},{t:'WooCommerce & E-Commerce',b:'Full-featured stores with custom configurators, payment integrations, and inventory management.'},{t:'API Integrations',b:'Connect to CRMs, ERPs, email platforms, payment processors, and third-party services.'},{t:'Performance & Core Web Vitals',b:'Lighthouse scores that impress. Optimized for real-world load times, not just benchmarks.'},{t:'Maintenance-Free Builds',b:'Built right the first time. Most of our client sites have run maintenance-free for years.'}],seo:'Umlaut provides custom web development in York, PA — WordPress themes, React applications, WooCommerce stores for businesses across Central Pennsylvania.',cta:'Ready to build something that outlasts the trends?'},
+  'seo':{label:'SEO Strategy',sub:'Rank. Convert. Dominate.',intro:'Most SEO agencies get you traffic. We get you customers. Technical SEO, local search optimization, and content architecture designed to capture high-intent queries and convert them.',features:[{t:'Technical SEO Audits',b:'Site speed, crawlability, schema markup, Core Web Vitals — we find and fix what\'s holding you back.'},{t:'Local SEO',b:'Rank in York, Lancaster, Harrisburg, Gettysburg, Hanover, and every surrounding Central PA market.'},{t:'Keyword & Content Strategy',b:'We map keywords to intent and build content architectures that capture and convert — not just rank.'},{t:'Service Area Pages',b:'Geo-targeted landing pages built with the right signals to rank locally and drive real calls.'},{t:'On-Page Optimization',b:'Title tags, meta descriptions, heading structure, internal linking — every page optimized as an asset.'},{t:'Analytics & Reporting',b:'GA4, Search Console, and conversion tracking set up properly so you know exactly what\'s working.'}],seo:'Umlaut delivers local SEO strategy for businesses in York, Lancaster, Harrisburg, Gettysburg, Hanover, Camp Hill, and Mechanicsburg, PA.',cta:'Ready to show up where your customers are searching?'},
+  'brand-identity':{label:'Brand Identity',sub:'Make them remember you.',intro:'A brand isn\'t just a logo — it\'s the whole impression your business makes, from the first Google result to the business card someone finds in a drawer six months later. We build identity systems that last.',features:[{t:'Logo Design',b:'Distinctive marks built to scale from business card to billboard, with the reasoning to back every decision.'},{t:'Typography Systems',b:'Font pairings chosen for personality and legibility, with a clear hierarchy across print and digital.'},{t:'Color Palettes',b:'Primary, secondary, and accent palettes with exact hex, RGB, CMYK, and Pantone values.'},{t:'Brand Guidelines',b:'A comprehensive document your whole team can follow — usage rules, do\'s and don\'ts, real examples.'},{t:'Voice & Messaging',b:'Brand tone, taglines, and core messaging frameworks that communicate who you are and why it matters.'},{t:'Asset Library',b:'Production-ready files in every format you\'ll ever need — vector, web, print, social, dark mode.'}],seo:'Umlaut is a brand identity and logo design studio in York, PA serving businesses across Central Pennsylvania.',cta:'Ready to build a brand worth remembering?'},
+  'print':{label:'Print & Collateral',sub:'The physical extension of your brand.',intro:'Digital-first doesn\'t mean digital-only. When your brand shows up at a trade show, in a mailbox, or on a storefront, it needs to carry the same weight and precision as your website.',features:[{t:'Business Cards & Stationery',b:'First impressions in print. Cards, letterhead, and stationery that make people keep them.'},{t:'Brochures & Sell Sheets',b:'Leave-behinds that do the selling after you\'ve left the room. Clear hierarchy, compelling copy.'},{t:'Signage & Banners',b:'Trade show displays, outdoor signage, vehicle wraps, and environmental graphics built for visibility.'},{t:'Packaging Design',b:'Product packaging that stands out on the shelf and communicates your brand at a glance.'},{t:'Direct Mail',b:'Print campaigns with response-driven design, targeted lists, and tracking built in from the start.'},{t:'Print-Ready Files',b:'Production-ready files to spec for any printer — press-ready PDFs, bleeds, crops, and color profiles.'}],seo:'Umlaut provides print and collateral design for businesses across York, Lancaster, Harrisburg, and Central PA.',cta:'Ready to take your brand off the screen?'},
+  'email-marketing':{label:'Email Marketing',sub:'Highest ROI. Done right.',intro:'We\'ve built email and SMS systems for enterprise retail brands that drove up to 562% increases in trigger revenue. We know what works because we\'ve built it at scale.',features:[{t:'Email Templates',b:'Custom HTML templates — responsive, dark mode aware, pixel-perfect.'},{t:'SMS & Email Flows',b:'Welcome, abandoned cart, post-purchase, win-back sequences.'},{t:'Sign-Up Flows',b:'Multi-step popups that grow lists fast. We drove 30% list growth for major brands.'},{t:'Segmentation',b:'The right message to the right person at the right time.'},{t:'Platform Integration',b:'Klaviyo, Listrak, Mailchimp, HubSpot, and more.'},{t:'Analytics',b:'Open rates, click rates, and revenue attribution tracked continuously.'}],seo:'Umlaut builds high-converting email and SMS marketing systems for businesses across York, Lancaster, Harrisburg, and Central PA.',cta:'Ready to make your email list work harder?'},
+};
+
+const SERVICE_KEYS = Object.keys(SERVICES);
+const SERVICE_LABELS = SERVICE_KEYS.map(k=>SERVICES[k].label);
+
+const LOCALES = {
+  york:{name:'York',slug:'york'},
+  lancaster:{name:'Lancaster',slug:'lancaster'},
+  harrisburg:{name:'Harrisburg',slug:'harrisburg'},
+  gettysburg:{name:'Gettysburg',slug:'gettysburg'},
+  hanover:{name:'Hanover',slug:'hanover'},
+  'camp-hill':{name:'Camp Hill',slug:'camp-hill'},
+  mechanicsburg:{name:'Mechanicsburg',slug:'mechanicsburg'},
+};
+
+const LOC_SVC = {
+  'web-design':{
+    label:'Web Design',
+    vision:c=>'Conversion-focused websites built to turn visitors into customers in '+c+'. Every layout, color, and word placed with purpose — no templates, no shortcuts.',
+    intro:c=>'Whether you\'re a '+c+' startup or an established local brand, your website is your hardest-working salesperson. We design sites that load fast, look sharp, and convert.',
+    features:c=>[
+      {t:'Conversion-First Layouts',b:'We design for the path from visitor to customer, not just for aesthetics. Every element placed with purpose for your '+c+' audience.'},
+      {t:'Mobile-Native Design',b:'More than half your traffic is mobile. We design mobile-first, every time.'},
+      {t:'Brand Alignment',b:'Consistent typography, color, and voice across every page — your '+c+' brand, amplified.'},
+      {t:'Accessible & WCAG Compliant',b:'WCAG standards as a baseline, not an afterthought. Good accessibility is good business.'},
+      {t:'Wireframes & Prototypes',b:'We map the full experience before writing a line of code — sitemaps, wireframes, interactive prototypes.'},
+      {t:'Performance Optimized',b:'Beautiful design that loads in under 2 seconds. Core Web Vitals scores that help your '+c+' SEO.'},
+    ],
+    seo:c=>'Umlaut provides professional web design in '+c+', PA — conversion-focused websites for '+c+' businesses across Central Pennsylvania including York, Lancaster, Harrisburg, Gettysburg, Hanover, Camp Hill, and Mechanicsburg.',
+    cta:c=>'Ready for a '+c+' website that works as hard as you do?',
+  },
+  'web-development':{
+    label:'Web Development',
+    vision:c=>'Custom WordPress, React, WooCommerce, and headless CMS builds for '+c+' businesses — engineered for performance and longevity. Built right the first time.',
+    intro:c=>c+' businesses deserve builds that don\'t break. We\'ve built everything from custom WordPress themes that clients self-managed for 10+ years to React-based platforms serving 82,000 users. No page builders. No shortcuts.',
+    features:c=>[
+      {t:'Custom WordPress',b:'Fully custom themes from the ground up for '+c+' businesses — complex plugins, WooCommerce, multisite setups.'},
+      {t:'React & Headless CMS',b:'Modern React apps with headless architecture for maximum speed and SEO performance.'},
+      {t:'WooCommerce & E-Commerce',b:'Full-featured online stores for '+c+' retailers — custom configurators, payment integrations, inventory management.'},
+      {t:'API Integrations',b:'Connect to CRMs, ERPs, email platforms, payment processors, and third-party services.'},
+      {t:'Performance & Core Web Vitals',b:'Lighthouse scores that impress. Optimized for real-world load times, not just benchmarks.'},
+      {t:'Maintenance-Free Builds',b:'Built right the first time. Most of our '+c+' client sites have run maintenance-free for years.'},
+    ],
+    seo:c=>'Umlaut provides custom web development in '+c+', PA — WordPress themes, React applications, WooCommerce stores for businesses across Central Pennsylvania.',
+    cta:c=>'Ready to build a '+c+' website that outlasts the trends?',
+  },
+  'seo':{
+    label:'SEO Strategy',
+    vision:c=>'Technical SEO, local search, and content architecture designed to capture high-intent queries in '+c+' and convert them. Not just traffic — customers.',
+    intro:c=>'Most SEO agencies get you traffic. We get you customers in '+c+'. Technical SEO, local search optimization, and content architecture designed to capture high-intent queries and convert them.',
+    features:c=>[
+      {t:'Technical SEO Audits',b:'Site speed, crawlability, schema markup, Core Web Vitals — we find and fix what\'s holding your '+c+' site back.'},
+      {t:c+' Local SEO',b:'Rank in '+c+' and across Central PA — York, Lancaster, Harrisburg, and every surrounding market.'},
+      {t:'Keyword & Content Strategy',b:'We map keywords to intent and build content architectures that capture and convert — not just rank.'},
+      {t:'Service Area Pages',b:'Geo-targeted landing pages for '+c+' and surrounding areas, built with the right signals to rank locally and drive real calls.'},
+      {t:'On-Page Optimization',b:'Title tags, meta descriptions, heading structure, internal linking — every page optimized as a standalone asset.'},
+      {t:'Analytics & Reporting',b:'GA4, Search Console, and conversion tracking set up properly so you know exactly what\'s working in '+c+'.'},
+    ],
+    seo:c=>'Umlaut delivers local SEO strategy for businesses in '+c+', PA — helping '+c+' companies rank higher across Central Pennsylvania including York, Lancaster, Harrisburg, Gettysburg, Hanover, Camp Hill, and Mechanicsburg.',
+    cta:c=>'Ready to dominate '+c+' search results?',
+  },
+  'brand-identity':{
+    label:'Brand Identity',
+    vision:c=>'Logo, typography, color systems, and brand guidelines for '+c+' businesses — built to be distinctive and enduring across every touchpoint.',
+    intro:c=>'A brand isn\'t just a logo — it\'s the whole impression your '+c+' business makes, from the first Google result to the business card someone finds in a drawer six months later. We build identity systems that last.',
+    features:c=>[
+      {t:'Logo Design',b:'Distinctive marks for '+c+' businesses built to scale from business card to billboard — with the reasoning to back every decision.'},
+      {t:'Typography Systems',b:'Font pairings chosen for personality and legibility, with a clear hierarchy across print and digital.'},
+      {t:'Color Palettes',b:'Primary, secondary, and accent palettes with exact hex, RGB, CMYK, and Pantone values.'},
+      {t:'Brand Guidelines',b:'A comprehensive document your whole '+c+' team can follow — usage rules, do\'s and don\'ts, real examples.'},
+      {t:'Voice & Messaging',b:'Brand tone, taglines, and core messaging frameworks that communicate who you are and why it matters.'},
+      {t:'Asset Library',b:'Production-ready files in every format — vector, web, print, social, dark mode.'},
+    ],
+    seo:c=>'Umlaut is a brand identity and logo design studio serving '+c+', PA businesses across Central Pennsylvania.',
+    cta:c=>'Ready to build a '+c+' brand worth remembering?',
+  },
+  'print':{
+    label:'Print & Collateral',
+    vision:c=>'Business cards, brochures, signage, and print assets for '+c+' businesses that carry the same weight and precision as your digital work.',
+    intro:c=>'Digital-first doesn\'t mean digital-only. When your '+c+' brand shows up at a trade show, in a mailbox, or on a storefront, it needs to carry the same weight as your website.',
+    features:c=>[
+      {t:'Business Cards & Stationery',b:'First impressions for '+c+' businesses in print. Cards, letterhead, and stationery that make people keep them.'},
+      {t:'Brochures & Sell Sheets',b:'Leave-behinds that do the selling after you\'ve left the room. Clear hierarchy, compelling copy, beautiful design.'},
+      {t:'Signage & Banners',b:'Trade show displays, outdoor signage, and environmental graphics for '+c+' venues and events.'},
+      {t:'Packaging Design',b:'Product packaging that stands out on the shelf and communicates your brand at a glance.'},
+      {t:'Direct Mail',b:'Print campaigns targeting '+c+' and surrounding markets with response-driven design and built-in tracking.'},
+      {t:'Print-Ready Files',b:'Production-ready files to spec for any printer — press-ready PDFs, bleeds, crops, and color profiles.'},
+    ],
+    seo:c=>'Umlaut provides print and collateral design for businesses in '+c+', PA across Central Pennsylvania.',
+    cta:c=>'Ready to take your '+c+' brand off the screen?',
+  },
+  'email-marketing':{
+    label:'Email Marketing',
+    vision:c=>'High-converting email and SMS campaigns, sign-up flows, and automated sequences for '+c+' businesses — built to grow your list and drive revenue.',
+    intro:c=>'Email consistently outperforms every other marketing channel for ROI — when it\'s done right. We\'ve built systems for enterprise retail brands that drove up to 562% increases in trigger revenue. '+c+' businesses deserve the same.',
+    features:c=>[
+      {t:'Email Template Development',b:'Custom HTML email templates for '+c+' businesses — responsive, dark mode aware, and pixel-perfect across every client.'},
+      {t:'SMS & Email Flows',b:'Welcome series, abandoned cart, post-purchase, win-back — automated sequences built to run without you.'},
+      {t:'Sign-Up Flow Design',b:'Multi-step popup and embedded signup flows that grow your '+c+' customer list fast. We drove 30% list growth for major retail brands.'},
+      {t:'Segmentation Strategy',b:'The right message to the right person at the right time. Behavioral and demographic segmentation done properly.'},
+      {t:'Platform Integration',b:'Experience across Klaviyo, Listrak, Mailchimp, HubSpot, and more. We integrate with what you already use.'},
+      {t:'Analytics & Optimization',b:'Open rates, click rates, and revenue attribution tracked and optimized continuously — not set and forgotten.'},
+    ],
+    seo:c=>'Umlaut builds high-converting email and SMS marketing systems for businesses in '+c+', PA across Central Pennsylvania.',
+    cta:c=>'Ready to make your '+c+' email list work harder?',
+  },
+};
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const yr = new Date().getFullYear();
+document.querySelectorAll('.yr').forEach(el=>el.textContent=yr);
+
+function buildFooterInner(containerId, seoPageContext) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = `
+    <div class="footer-col">
+      <div class="logo-wrap logo-footer">
+        <div class="logo-connector"><div class="logo-dot"></div><div class="logo-line"></div><div class="logo-dot"></div></div>
+        <div class="logo-wordmark">umlaut.</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-label">Contact</span>
+      <a href="tel:5705736459">(570) 573-6459</a>
+      <a href="mailto:hello@umlaut.agency">hello@umlaut.agency</a>
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-label">Services</span>
+      ${SERVICE_KEYS.map(k=>`<a href="#" onclick="showService('${k}');return false;">${SERVICES[k].label}</a>`).join('')}
+    </div>
+    <div class="footer-col">
+      <span class="footer-col-label">Service Areas</span>
+      ${Object.keys(LOCALES).map(k=>`<a href="#" onclick="showLocale('${k}');return false;">${LOCALES[k].name}, PA</a>`).join('')}
+    </div>`;
+}
+
+// Build contact form HTML
+function buildContactForm(context, prefillService) {
+  const ctxId = context.replace(/[^a-z0-9]/gi,'-');
+  const serviceOptions = SERVICE_KEYS.map(k=>`<option value="${k}">${SERVICES[k].label}</option>`).join('');
+  return `
+    <form class="contact-form" onsubmit="handleSubmit(event,'${context}')">
+      <input type="hidden" name="page_context" value="${context}">
+      <input type="text" name="name" placeholder="Your name" required>
+      <input type="email" name="email" placeholder="Your email" required>
+      <input type="text" name="phone" placeholder="Your phone">
+      <div class="service-selector-wrap">
+        <div class="pill-wrap" id="pills-${ctxId}">
+          <span class="pill-placeholder" id="pill-placeholder-${ctxId}">Choose the services you need...</span>
+        </div>
+        <div class="service-select-row">
+          <select id="svc-select-${ctxId}" onchange="addPillFromSelect('${ctxId}',this)">
+            <option value="" disabled selected>+ Add a service</option>
+            ${serviceOptions}
+          </select>
+          
+        </div>
+      </div>
+      <textarea name="message" placeholder="Tell us about your project"></textarea>
+      <button type="submit" class="contact-submit">Send it →</button>
+    </form>`;
+}
+
+// Pre-fill a pill on form init
+function initPills(ctxId, prefillKey) {
+  if (!prefillKey) return;
+  const label = SERVICES[prefillKey] ? SERVICES[prefillKey].label : prefillKey;
+  addPillByLabel(ctxId, label);
+}
+
+function addPill(ctxId) {
+  const sel = document.getElementById('svc-select-'+ctxId);
+  if (!sel || !sel.value) return;
+  const label = SERVICES[sel.value] ? SERVICES[sel.value].label : sel.options[sel.selectedIndex].text;
+  addPillByLabel(ctxId, label);
+  sel.value = '';
+}
+
+function addPillFromSelect(ctxId, sel) {
+  if (!sel.value) return;
+  const label = SERVICES[sel.value] ? SERVICES[sel.value].label : sel.options[sel.selectedIndex].text;
+  addPillByLabel(ctxId, label);
+  // Reset to placeholder after adding
+  setTimeout(()=>{ sel.value=''; }, 0);
+}
+
+function addPillByLabel(ctxId, label) {
+  if (!label) return;
+  const wrap = document.getElementById('pills-'+ctxId);
+  if (!wrap) return;
+  if ([...wrap.querySelectorAll('.pill')].some(p=>p.dataset.label===label)) return;
+  const placeholder = document.getElementById('pill-placeholder-'+ctxId);
+  if (placeholder) placeholder.style.display='none';
+  const pill = document.createElement('span');
+  pill.className='pill';
+  pill.dataset.label=label;
+  pill.dataset.ctxId=ctxId;
+  pill.appendChild(document.createTextNode(label+' '));
+  const x = document.createElement('span');
+  x.className='pill-x';
+  x.textContent='✕';
+  x.addEventListener('click', function(){ removePill(this, ctxId); });
+  pill.appendChild(x);
+  wrap.appendChild(pill);
+}
+
+function removePill(x, ctxId) {
+  x.parentElement.remove();
+  const wrap = document.getElementById('pills-'+ctxId);
+  const placeholder = document.getElementById('pill-placeholder-'+ctxId);
+  if (wrap && placeholder && wrap.querySelectorAll('.pill').length === 0) {
+    placeholder.style.display='';
+  }
+}
+
+function handleSubmit(e, context) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.contact-submit');
+  const ctxId = context.replace(/[^a-z0-9]/gi,'-');
+  const pills = [...document.querySelectorAll('#pills-'+ctxId+' .pill')].map(p=>p.dataset.label).join(', ');
+  console.log('Form from:', context, '| Services:', pills);
+  btn.textContent='Sent ✓'; btn.style.background='#2a7a3b';
+  setTimeout(()=>{btn.textContent='Send it →';btn.style.background='';e.target.reset();
+    const wrap=document.getElementById('pills-'+ctxId);if(wrap)wrap.innerHTML='';
+  },3000);
+}
+
+// ── PAGE SYSTEM ───────────────────────────────────────────────────────────────
+const allPages = ['page-home','page-service','page-locale','page-locale-service'];
+function showPage(id) {
+  allPages.forEach(p=>document.getElementById(p).classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.documentElement.style.scrollSnapType = id==='page-home'?'y mandatory':'none';
+  document.documentElement.style.overflowY = id==='page-home'?'scroll':'auto';
+  requestAnimationFrame(()=>{window.scrollTo(0,0);document.documentElement.scrollTop=0;});
+}
+
+function goHome() {
+  closeMenu(); stopCTADetect();
+  showPage('page-home');
+  nav.className='nav--light';
+}
+function navTo(id) { closeMenu(); goHome(); setTimeout(()=>smoothTo(id),150); }
+function smoothTo(id) { const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth'}); }
+
+// ── SERVICE PAGE ──────────────────────────────────────────────────────────────
+function showService(slug) {
+  closeMenu(); stopCTADetect();
+  const d = SERVICES[slug]; if(!d) return;
+  const ctxId = 'svc-'+slug;
+  const features = d.features.map(f=>`<div class="feature-card"><h3>${f.t}</h3><p>${f.b}</p></div>`).join('');
+  const contactHTML = buildContactForm('Service: '+d.label, slug);
+  document.getElementById('service-content').innerHTML = `
+    <button class="page-back" onclick="goHome()">← Home</button>
+    <h1>${d.label}<br><span>${d.sub}</span></h1>
+    <p class="page-intro">${d.intro}</p>
+    <div class="features-grid">${features}</div>
+    <div class="page-cta" id="svc-cta-${slug}">
+      <h2>${d.cta}</h2>
+      <button class="page-cta-btn" onclick="document.getElementById('svc-contact-section-${slug}').scrollIntoView({behavior:'smooth'})">Get in touch →</button>
+    </div>
+    <div class="inner-contact" id="svc-contact-section-${slug}">
+      <h2>Start the conversation.</h2>
+      ${contactHTML}
+    </div>`;
+  buildFooterInner('service-footer-inner', d.label);
+  document.getElementById('service-footer-seo').textContent = d.seo;
+  showPage('page-service');
+  nav.className='nav--dark';
+  setTimeout(()=>{ initPills(ctxId.replace(/[^a-z0-9]/gi,'-'), d.label); startCTADetect('#svc-cta-'+slug); },100);
+}
+
+// ── LOCALE PAGE ───────────────────────────────────────────────────────────────
+const LOCALE_COLORS = ['#F4F1EC','#0F0F0F','#F4F1EC','#C45C2A','#0F0F0F','#F4F1EC'];
+let localeCanvases=[], localePanels=[], localeTriggered=new Set();
+let localeObs=null;
+
+function showLocale(localeSlug) {
+  closeMenu(); stopCTADetect();
+  const loc = LOCALES[localeSlug]; if(!loc) return;
+  const city = loc.name;
+  const ctxId = 'locale-'+localeSlug;
+
+  // Build scroll-snap panels mimicking homepage
+  const serviceAccordion = Object.entries(LOC_SVC).map(([slug,svc])=>`
+    <div class="service-item">
+      <button class="service-btn dark-btn" onclick="toggleAccordion(this)">${svc.label} <span class="chevron">▼</span></button>
+      <div class="service-body dark-body">${svc.vision(city)}<br><button class="service-more" onclick="showLocaleService('${localeSlug}','${slug}')">Learn more →</button></div>
+    </div>`).join('');
+
+  const contactHTML = buildContactForm(`${city} — General`, null);
+
+  document.getElementById('locale-panels').innerHTML = `
+  <section class="panel panel--light panel--left" data-nav="light" data-locale-idx="0">
+    <canvas class="grid-canvas"></canvas>
+    <div class="panel-content">
+       <div class="logo-wrap">
+        <div class="logo-connector"><div class="logo-dot"></div><div class="logo-line"></div><div class="logo-dot"></div></div>
+        <div class="logo-wordmark">umlaut.</div>
+      </div>
+      <p class="hero-tagline" style="text-transform:uppercase;letter-spacing:.2em;line-height:1.8;opacity:.35">We connect the dots in<br>${city}, Pennsylvania.</p>
+      <button class="hero-cta" onclick="var p=document.getElementById('locale-services-panel');if(p)p.scrollIntoView({behavior:'smooth'})">See our services</button>
+    </div>
+    <div class="scroll-hint" style="color:var(--black)"><span>Scroll</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+  </section>
+  <section class="panel panel--dark panel--left" data-nav="dark" data-locale-idx="1">
+    <canvas class="grid-canvas"></canvas>
+    <span class="section-num">01</span>
+    <div class="panel-content">
+      <p class="section-label">01 — Why ${city}</p>
+      <h2 class="panel-heading">Local expertise.<br>Real results.</h2>
+      <p class="panel-body">We know ${city}, PA — its businesses, its market, and what it takes to stand out here. We build conversion-focused digital experiences without the bloated agency overhead.</p>
+    </div>
+  </section>
+  <section class="panel panel--light panel--right" data-nav="light" data-locale-idx="2" id="locale-services-panel">
+    <canvas class="grid-canvas"></canvas>
+    <span class="section-num section-num--dark">02</span>
+    <div class="panel-content dark-panel" style="display:flex;flex-direction:column;align-items:flex-end;">
+      <p class="section-label">02 — Services in ${city}</p>
+      <h2 class="panel-heading">Everything.<br>Under one roof.</h2>
+      <div class="services-grid">${serviceAccordion}</div>
+    </div>
+  </section>
+  <section class="panel panel--orange panel--left" data-nav="dark" data-locale-idx="3">
+    <canvas class="grid-canvas"></canvas>
+    <span class="section-num" style="color:rgba(255,255,255,.35)">03</span>
+    <div class="panel-content">
+      <p class="section-label">03 — Work</p>
+      <h2 class="panel-heading">Built to last.<br>Built to convert.</h2>
+      <p class="panel-body">From 82,000-member clinical platforms to enterprise retail marketing — work that speaks for itself. Most of it has been running maintenance-free for years.</p>
+      <div class="marquee-wrap"><div class="marquee-track">
+        <span class="marquee-item">PsychU.org</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Bryant Park</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Listrak</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">SAXX</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Microsoft</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">PsychU.org</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Bryant Park</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Listrak</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">SAXX</span><span class="marquee-item" style="opacity:.25">✦</span>
+        <span class="marquee-item">Microsoft</span><span class="marquee-item" style="opacity:.25">✦</span>
+      </div></div>
+    </div>
+  </section>
+  <section class="panel panel--dark panel--right" data-nav="dark" data-locale-idx="4">
+    <canvas class="grid-canvas"></canvas>
+    <span class="section-num">04</span>
+    <div class="panel-content" style="display:flex;flex-direction:column;align-items:flex-end;">
+      <p class="section-label">04 — About</p>
+      <h2 class="panel-heading">13 years.<br>Zero fluff.</h2>
+      <p class="panel-body">Umlaut is a York, PA studio. We serve ${city} businesses with senior-level design and development — without the overhead, the delays, or the runaround.</p>
+    </div>
+  </section>
+  <section class="panel panel--light panel--left" data-nav="light" data-locale-idx="5">
+    <canvas class="grid-canvas"></canvas>
+    <span class="section-num section-num--dark">05</span>
+    <div class="panel-content">
+      <p class="section-label">05 — Contact</p>
+      <h2 class="panel-heading">Let's connect<br>the dots.</h2>
+      ${contactHTML}
+    </div>
+  </section>`;
+
+  // Wire up service btn colors for light panels
+  document.querySelectorAll('#locale-panels .dark-btn').forEach(b=>b.style.color='var(--black)');
+  document.querySelectorAll('#locale-panels .dark-body').forEach(b=>b.style.color='var(--black)');
+
+  buildFooterInner('locale-footer-inner');
+  document.getElementById('locale-footer-seo').textContent = `Umlaut is a web design, development, SEO, and branding studio serving ${city}, PA and all of Central Pennsylvania — including York, Lancaster, Harrisburg, Gettysburg, Hanover, Camp Hill, and Mechanicsburg.`;
+
+  showPage('page-locale');
+  document.documentElement.style.scrollSnapType='y mandatory';
+  document.documentElement.style.overflowY='scroll';
+  nav.className='nav--light';
+
+  // Init grid reveal for locale panels
+  localeTriggered=new Set(); localeCanvases=[]; localePanels=[];
+  if(localeObs){localeObs.disconnect();localeObs=null;}
+  requestAnimationFrame(()=>{
+    localePanels=Array.from(document.querySelectorAll('#locale-panels .panel'));
+    localeCanvases=Array.from(document.querySelectorAll('#locale-panels .grid-canvas'));
+    localeCanvases.forEach((cv,i)=>fillCanvas(cv,LOCALE_COLORS[i]));
+    setTimeout(()=>{revealCanvas(localeCanvases[0],LOCALE_COLORS[0]);localeTriggered.add(0);},250);
+    localeObs=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        if(!e.isIntersecting)return;
+        const i=localePanels.indexOf(e.target);
+        if(i<0||localeTriggered.has(i))return;
+        localeTriggered.add(i); revealCanvas(localeCanvases[i],LOCALE_COLORS[i]);
+        const navType=e.target.dataset.nav;
+        nav.className=e.target.dataset.localeIdx==='3'?'nav--on-orange':navType==='dark'?'nav--dark':'nav--light';
+      });
+    },{threshold:.4,root:null});
+    localePanels.forEach(p=>localeObs.observe(p));
+    // Init pills for contact
+    initPills('locale-'+localeSlug.replace(/[^a-z0-9]/gi,'-')+'---general', null);
+  });
+}
+
+// ── LOCALE SERVICE PAGE ───────────────────────────────────────────────────────
+function showLocaleService(localeSlug, svcSlug) {
+  closeMenu(); stopCTADetect();
+  const loc=LOCALES[localeSlug]; const svc=LOC_SVC[svcSlug];
+  if(!loc||!svc)return;
+  const city=loc.name;
+  const ctxKey=city+' — '+svc.label;
+  const ctxId=ctxKey.replace(/[^a-z0-9]/gi,'-');
+  const features=svc.features(city).map(f=>'<div class="feature-card"><h3>'+f.t+'</h3><p>'+f.b+'</p></div>').join('');
+  const contactHTML=buildContactForm(ctxKey, svcSlug);
+  const ctaId='lsvc-cta-'+localeSlug+'-'+svcSlug;
+  const contactId='lsvc-contact-'+localeSlug+'-'+svcSlug;
+  const lsvcBackFn = "showLocale('"+localeSlug+"')";
+  const lsvcCTAFn = "document.getElementById('"+contactId+"').scrollIntoView({behavior:'smooth'})";
+  document.getElementById('locale-service-content').innerHTML=
+    '<button class="page-back" onclick="'+lsvcBackFn+'">← '+city+'</button>'+
+    '<h1>'+svc.label+' in<br><span>'+city+', PA</span></h1>'+
+    '<p class="page-intro">'+svc.intro(city)+'</p>'+
+    '<div class="features-grid">'+features+'</div>'+
+    '<div class="page-cta" id="'+ctaId+'">'+
+      '<h2>'+svc.cta(city)+'</h2>'+
+      '<button class="page-cta-btn" onclick="'+lsvcCTAFn+'">Get in touch →</button>'+
+    '</div>'+
+    '<div class="inner-contact" id="'+contactId+'">'+
+      '<h2>Start the conversation.</h2>'+
+      contactHTML+
+    '</div>';
+  buildFooterInner('locale-service-footer-inner');
+  document.getElementById('locale-service-footer-seo').textContent=svc.seo(city);
+  showPage('page-locale-service');
+  nav.className='nav--dark';
+  setTimeout(function(){ initPills(ctxId, svc.label); startCTADetect('#'+ctaId); },100);
+}
+
+// ── GRID REVEAL ───────────────────────────────────────────────────────────────
+const COLORS=['#F4F1EC','#0F0F0F','#F4F1EC','#C45C2A','#0F0F0F','#F4F1EC'];
+const TILE=38;
+const homePanels=Array.from(document.querySelectorAll('#page-home .panel'));
+const homeCanvases=Array.from(document.querySelectorAll('#page-home .grid-canvas'));
+const homeTriggered=new Set();
+
+function fillCanvas(cv,color){
+  cv.width=cv.parentElement.offsetWidth||window.innerWidth;
+  cv.height=cv.parentElement.offsetHeight||window.innerHeight;
+  const ctx=cv.getContext('2d'),cols=Math.ceil(cv.width/TILE),rows=Math.ceil(cv.height/TILE);
+  ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle=color;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)ctx.fillRect(c*TILE,r*TILE,TILE-1,TILE-1);
+}
+function revealCanvas(cv,color){
+  cv.width=cv.parentElement.offsetWidth||window.innerWidth;
+  cv.height=cv.parentElement.offsetHeight||window.innerHeight;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  const cols=Math.ceil(W/TILE),rows=Math.ceil(H/TILE),total=cols+rows;
+  const a=Array.from({length:rows},()=>new Float32Array(cols).fill(1));
+  function draw(){ctx.clearRect(0,0,W,H);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(a[r][c]<.01)continue;ctx.globalAlpha=a[r][c];ctx.fillStyle=color;ctx.fillRect(c*TILE,r*TILE,TILE-1,TILE-1);}ctx.globalAlpha=1;}
+  for(let wave=0;wave<=total;wave++){(function(wi){setTimeout(()=>{const t0=performance.now(),wt=[];for(let r=0;r<rows;r++){const c=wi-r;if(c>=0&&c<cols)wt.push([r,c]);}function tick(now){const p=Math.min(1,(now-t0)/340);wt.forEach(([r,c])=>{a[r][c]=1-p;});draw();if(p<1)requestAnimationFrame(tick);else wt.forEach(([r,c])=>{a[r][c]=0;});}requestAnimationFrame(tick);},wi*42);})(wave);}
+}
+
+(function initHome(){homeCanvases.forEach((cv,i)=>fillCanvas(cv,COLORS[i]));setTimeout(()=>{revealCanvas(homeCanvases[0],COLORS[0]);homeTriggered.add(0);},250);})();
+window.addEventListener('resize',()=>homeCanvases.forEach((cv,i)=>{if(!homeTriggered.has(i))fillCanvas(cv,COLORS[i]);}));
+const homeObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(!e.isIntersecting)return;const i=homePanels.indexOf(e.target);if(i<0||homeTriggered.has(i))return;homeTriggered.add(i);revealCanvas(homeCanvases[i],COLORS[i]);});},{threshold:.4,root:null});
+homePanels.forEach(p=>homeObs.observe(p));
+
+// ── NAV COLOR ─────────────────────────────────────────────────────────────────
+const nav=document.getElementById('main-nav');
+const navObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(!e.isIntersecting)return;const t=e.target.dataset.nav;nav.className=e.target.id==='work'?'nav--on-orange':t==='dark'?'nav--dark':'nav--light';});},{threshold:.6,root:null});
+homePanels.forEach(p=>navObs.observe(p));
+const footEl=document.querySelector('#page-home footer');
+if(footEl){new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.3)nav.className='nav--dark';});},{threshold:[.3,.6]}).observe(footEl);}
+
+// ── ORANGE CTA DETECT ─────────────────────────────────────────────────────────
+let ctaListener=null;
+function startCTADetect(sel){
+  stopCTADetect();
+  function check(){const cta=document.querySelector(sel);if(!cta){nav.classList.remove('nav--over-orange-cta');return;}const cr=cta.getBoundingClientRect(),br=document.getElementById('burger-btn').getBoundingClientRect();if(br.bottom>cr.top&&br.top<cr.bottom)nav.classList.add('nav--over-orange-cta');else nav.classList.remove('nav--over-orange-cta');}
+  ctaListener=check;window.addEventListener('scroll',check,{passive:true});check();
+}
+function stopCTADetect(){if(ctaListener){window.removeEventListener('scroll',ctaListener);ctaListener=null;}nav.classList.remove('nav--over-orange-cta');}
+
+// ── ACCORDION ────────────────────────────────────────────────────────────────
+function toggleAccordion(btn) {
+  const item = btn.closest('.service-item');
+  const grid = item.closest('.services-grid');
+  const isOpen = item.classList.contains('open');
+  // Close all in this grid
+  if (grid) grid.querySelectorAll('.service-item').forEach(i => i.classList.remove('open'));
+  else document.querySelectorAll('.service-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// ── BURGER ────────────────────────────────────────────────────────────────────
+const burgerBtn=document.getElementById('burger-btn');
+const menuOl=document.getElementById('menu-overlay');
+const menuCloseBtn=document.getElementById('menu-close-btn');
+function openMenu(){menuOl.classList.add('open');menuCloseBtn.classList.add('visible');burgerBtn.classList.add('menu-open');document.body.style.overflow='hidden';}
+function closeMenu(){menuOl.classList.remove('open');menuCloseBtn.classList.remove('visible');burgerBtn.classList.remove('menu-open');document.body.style.overflow='';document.querySelectorAll('.menu-item.open').forEach(i=>i.classList.remove('open'));}
+function toggleMenuSub(id){const el=document.getElementById(id),was=el.classList.contains('open');document.querySelectorAll('.menu-item.open').forEach(i=>i.classList.remove('open'));if(!was)el.classList.add('open');}
+burgerBtn.addEventListener('click',openMenu);
+menuCloseBtn.addEventListener('click',closeMenu);
+menuOl.addEventListener('click',e=>{if(e.target===menuOl)closeMenu();});
+
+// ── HOME SERVICES GRID ────────────────────────────────────────────────────────
+// Home accordion uses LOC_SVC vision copy without city for consistency
+const HOME_VISIONS = {
+  'web-design': 'Conversion-focused websites built to turn visitors into customers. Every layout, color, and word placed with purpose — no templates, no shortcuts.',
+  'web-development': 'Custom WordPress, React, WooCommerce, and headless CMS builds engineered for performance and longevity. Built right the first time.',
+  'seo': 'Technical SEO, local search, and content architecture designed to capture high-intent queries and convert them. Not just traffic — customers.',
+  'brand-identity': 'Logo, typography, color systems, and brand guidelines built to be distinctive and enduring across every touchpoint.',
+  'print': 'Business cards, brochures, signage, and print assets that carry the same weight and precision as your digital work.',
+  'email-marketing': 'High-converting email and SMS campaigns, sign-up flows, and automated sequences built to grow your list and drive revenue.',
+};
+document.getElementById('home-services-grid').innerHTML=SERVICE_KEYS.map(k=>`
+  <div class="service-item">
+    <button class="service-btn" onclick="toggleAccordion(this)">${SERVICES[k].label} <span class="chevron">▼</span></button>
+    <div class="service-body">${HOME_VISIONS[k]}<br><button class="service-more" onclick="showService('${k}')">Learn more →</button></div>
+  </div>`).join('');
+
+// ── HOME CONTACT FORM ─────────────────────────────────────────────────────────
+document.getElementById('home-contact-form').innerHTML=buildContactForm('Home — General',null);
+
+// ── HOME FOOTER ───────────────────────────────────────────────────────────────
+buildFooterInner('home-footer-inner');
+</script>
+</body>
+</html>
